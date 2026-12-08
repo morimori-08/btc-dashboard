@@ -440,6 +440,21 @@ export function buildNarrative(sigs: Signal[], bias: string, bullPct: number): s
     sentence2 = liqBear  ? `${liqBear.label}(${liqBear.value})に注意が必要。` :
                 flowBear ? `${flowBear.label}(${flowBear.value})が継続しており反発は限定的。` :
                            `戻り売りを基本戦略に。`
+  } else if (sigs.length === 0) {
+    // No signals at all (data missing): do NOT claim a 0/100 split or a
+    // "balanced" market — there is simply nothing to judge from.
+    sentence1 = `判定材料が不足しています（シグナル 0 件）。`
+    sentence2 = `データが揃うまで様子見が賢明。明確なブレイクを待つべき局面。`
+  } else if (bullPct <= 25 || bullPct >= 75) {
+    // Bias is NEUTRAL only because the total weight is small (gap < 4), yet
+    // the split itself is one-sided. Calling that "拮抗" contradicts the
+    // displayed percentages, so say "one-sided but not enough material".
+    sentence1 = bullPct <= 25
+      ? `弱気材料が優勢だが、材料が少なく断定は避けたい（BULL ${bullPct}% vs BEAR ${100-bullPct}%）。`
+      : `強気材料が優勢だが、材料が少なく断定は避けたい（BULL ${bullPct}% vs BEAR ${100-bullPct}%）。`
+    const topAny = [...bullTop, ...bearTop].sort((a, b) => b.weight - a.weight)[0]
+    sentence2 = topAny ? `特に${topAny.label}(${topAny.value})の方向性が明確になれば次の大きな動きが見えてくる。` :
+                          `現在は様子見が賢明。明確なブレイクを待つべき局面。`
   } else {
     sentence1 = `強弱材料が拮抗している（BULL ${bullPct}% vs BEAR ${100-bullPct}%）。`
     const topAny = [...bullTop, ...bearTop].sort((a, b) => b.weight - a.weight)[0]

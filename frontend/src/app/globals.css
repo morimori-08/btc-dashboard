@@ -70,7 +70,11 @@
   /* ----- text ----- */
   --text: #E9EEF5;
   --text-dim: #92A0B2;
-  --text-muted: #5C6878;
+  /* --text-muted brightened #5C6878 -> #7D8798: the old value sat at ~3.4:1
+     on --bg, below readable contrast for the 0.62-0.68rem labels, table
+     headers and timestamps that use it. New value is ~4.9:1 while staying
+     visibly quieter than --text-dim. */
+  --text-muted: #7D8798;
 
   /* ----- shadows (tinted, soft) + inner highlight ----- */
   --shadow: 0 10px 34px -8px rgba(0, 0, 0, 0.55);

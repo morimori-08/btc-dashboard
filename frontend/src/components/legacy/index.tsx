@@ -87,6 +87,9 @@ export function AnalysisPanel({ d }: { d: any }) {
   const total  = bullW + bearW || 1
   const bullPct = Math.round(bullW / total * 100)
   const bearPct = 100 - bullPct
+  // With zero signals the share math degenerates to BULL 0% / BEAR 100%,
+  // which reads as a strong bearish call. Show "—" instead.
+  const hasSigs = sigs.length > 0
 
   let bias: 'BULL' | 'BEAR' | 'NEUTRAL' = 'NEUTRAL'
   let biasColor = 'var(--btc)'
@@ -111,14 +114,14 @@ export function AnalysisPanel({ d }: { d: any }) {
         </div>
 
         <div style={{ flex: 1, minWidth: 160 }}>
-          <div style={{ display: 'flex', height: 12, borderRadius: 8, overflow: 'hidden' }}>
-            <div style={{ width: `${bullPct}%`, background: 'linear-gradient(90deg,#00FF88cc,#00FF8844)', transition: 'width 0.6s' }} />
-            <div style={{ width: `${bearPct}%`, background: 'linear-gradient(90deg,#FF336644,#FF3366cc)', transition: 'width 0.6s' }} />
+          <div style={{ display: 'flex', height: 12, borderRadius: 8, overflow: 'hidden', background: 'rgba(255,255,255,0.05)' }}>
+            <div style={{ width: `${hasSigs ? bullPct : 0}%`, background: 'linear-gradient(90deg,#00FF88cc,#00FF8844)', transition: 'width 0.6s' }} />
+            <div style={{ width: `${hasSigs ? bearPct : 0}%`, background: 'linear-gradient(90deg,#FF336644,#FF3366cc)', transition: 'width 0.6s' }} />
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 5, fontSize: '0.68rem', fontFamily: 'var(--mono)' }}>
-            <span style={{ color: 'var(--green)' }}>▲ BULL {bullPct}%</span>
+            <span style={{ color: 'var(--green)' }}>▲ BULL {hasSigs ? `${bullPct}%` : '—%'}</span>
             <span style={{ color: 'var(--text-muted)' }}>{sigs.length} signals</span>
-            <span style={{ color: 'var(--red)' }}>BEAR {bearPct}% ▼</span>
+            <span style={{ color: 'var(--red)' }}>BEAR {hasSigs ? `${bearPct}%` : '—%'} ▼</span>
           </div>
         </div>
       </div>
